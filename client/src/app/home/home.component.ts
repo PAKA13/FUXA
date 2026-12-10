@@ -1,6 +1,6 @@
 /* eslint-disable @angular-eslint/component-class-suffix */
 /* eslint-disable @angular-eslint/component-selector */
-import { Component, Inject, OnInit, AfterViewInit, OnDestroy, ViewChild, ChangeDetectorRef, ElementRef } from '@angular/core';
+import { Component, Inject, OnInit, AfterViewInit, OnDestroy, ViewChild, ChangeDetectorRef, ElementRef, TemplateRef } from '@angular/core';
 import { MatDialog as MatDialog, MatDialogRef as MatDialogRef, MAT_DIALOG_DATA as MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { interval, Observable, Subject, Subscription } from 'rxjs';
 import { MatSidenav } from '@angular/material/sidenav';
@@ -45,6 +45,8 @@ import { Language } from '../_models/language';
 })
 export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
 
+    @ViewChild('alarmPopup', { static: true }) alarmPopup: TemplateRef<unknown>;
+    private alarmPopupRef: MatDialogRef<unknown>;
     @ViewChild('sidenav', { static: false }) sidenav: SidenavComponent;
     @ViewChild('matsidenav', { static: false }) matsidenav: MatSidenav;
     @ViewChild('fuxaview', { static: false }) fuxaview: FuxaViewComponent;
@@ -159,6 +161,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     ngOnDestroy() {
+        this.alarmPopupRef?.close();
         try {
             if (this.subscriptionLoad) {
                 this.subscriptionLoad.unsubscribe();
@@ -593,7 +596,14 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
 
     private setAlarmsStatus(status: AlarmStatus) {
         if (status) {
+            const previousCount = this.alarms.count;
             this.alarms.count = status.highhigh + status.high + status.low;
+            if (this.hmi.layout?.header?.alarmPopup && this.alarmPopup &&
+                this.alarms.count > previousCount && !this.alarmPopupRef) {
+                const ref = this.dialog.open(this.alarmPopup, { width: '420px', autoFocus: 'dialog' });
+                this.alarmPopupRef = ref;
+                ref.afterClosed().subscribe(() => this.alarmPopupRef = undefined);
+            }
             this.infos.count = status.info;
             this.checkHeaderButton();
             this.checkActions(status.actions);

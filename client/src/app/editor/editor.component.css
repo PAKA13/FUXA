@@ -933,3 +933,57 @@ select#start_marker option[value="D"] {
     .engineering-inspector-open #workarea,
     .engineering-inspector-open #tools_bottom { right: 0; }
 }
+
+/* Keep panel headings and tools visually distinct from the drawing surface. */
+.engineering-bar {
+    min-height: 62px;
+    padding-inline: 18px;
+    border-bottom-color: #2c5665;
+}
+
+.engineering-view > mat-icon {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 7px;
+    background: #254455;
+    font-size: 20px;
+}
+
+.engineering-actions a:focus-visible,
+.engineering-actions button:focus-visible {
+    outline: 2px solid var(--engineering-accent);
+    outline-offset: 2px;
+}
+
+.svg-sidenav .leftbar-panel:not(.view-panel) {
+    padding: 5px;
+}
+
+.svg-sidenav .svg-tool-button {
+    width: 34px;
+    height: 34px;
+    margin: 3px;
+    border-radius: 7px;
+}
+
+.svg-tools-fly .svg-workarea-fly-p {
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.svg-tools-fly .rightbar-input {
+    border-radius: 4px;
+}
+
+.engineering-empty {
+    margin: 12px 9px;
+    border: 1px dashed var(--engineering-line);
+    border-radius: 6px;
+}
+
+@media (max-width: 860px) {
+    .engineering-bar { padding-inline: 9px; }
+    .engineering-view > mat-icon { width: 28px; height: 28px; }
+}

@@ -64,7 +64,15 @@ export class HtmlIframeComponent extends GaugeBaseComponent {
                     iframe.style['overflow'] = 'hidden';
                     iframe.style['pointer-events'] = 'none';
                 }
-                iframe.setAttribute('title', 'iframe');
+                const frame = gaugeSettings.property?.appearance;
+                if (frame === 'light' || frame === 'dark') {
+                    iframe.style.boxSizing = 'border-box';
+                    iframe.style.border = '2px solid ' + (frame === 'dark' ? '#40586d' : '#becbd6');
+                    iframe.style.borderRadius = '8px';
+                    iframe.style.backgroundColor = frame === 'dark' ? '#122333' : '#f3f6f9';
+                }
+                if (isview) iframe.referrerPolicy = 'no-referrer';
+                iframe.setAttribute('title', gaugeSettings.name || 'iframe');
                 if (gaugeSettings.property && gaugeSettings.property.address && isview) {
                     if (Utils.isValidUrl(gaugeSettings.property.address)) {
                         iframe.setAttribute('src', gaugeSettings.property.address);

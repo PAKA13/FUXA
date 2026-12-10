@@ -77,6 +77,21 @@ export class TablePropertyComponent implements OnInit, OnDestroy {
         }
     }
 
+    applyAppearance(appearance: 'light' | 'dark' | 'compact') {
+        const dark = appearance === 'dark';
+        const compact = appearance === 'compact';
+        Object.assign(this.options.header, {
+            height: compact ? 25 : 36, fontSize: compact ? 11 : 13,
+            background: dark ? '#20384c' : '#e5edf4', color: dark ? '#f2f7fb' : '#142d43'
+        });
+        Object.assign(this.options.row, {
+            height: compact ? 22 : 34, fontSize: compact ? 11 : 13,
+            background: dark ? '#132536' : '#f6f9fc', color: dark ? '#e3eef7' : '#1b3449'
+        });
+        this.options.gridColor = dark ? '#334f64' : '#cad8e3';
+        this.onTableChanged();
+    }
+
     onTableChanged() {
         this.property.options = JSON.parse(JSON.stringify(this.options));
         this.property.type = this.tableTypeCtrl.value;

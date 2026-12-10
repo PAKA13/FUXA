@@ -317,6 +317,10 @@ export class HtmlButtonComponent extends GaugeBaseComponent {
                 if (!icon && !image) {
                     text = text || gab.name;
                 }
+                const appearance = gab.property.buttonAppearance;
+                for (const variant of ['solid', 'outline', 'pill']) {
+                    htmlButton.classList.toggle('fuxa-button-' + variant, appearance === variant);
+                }
                 this.setButtonContent(htmlButton, text, icon, image);
             }
         }

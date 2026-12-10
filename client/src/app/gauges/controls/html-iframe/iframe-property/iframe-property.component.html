@@ -3,6 +3,15 @@
         {{'editor.controls-iframe-settings' | translate}}
     </div>
     <div class="iframe-selection">
+        <p>{{'engineering.iframe-help' | translate}}</p>
+        <label class="my-form-field section-item section-item-block">
+            <span>{{'engineering.appearance' | translate}}</span>
+            <mat-select [value]="property.appearance || 'plain'" (selectionChange)="property.appearance = $event.value; onPropertyChanged()">
+                <mat-option value="plain">{{'engineering.original' | translate}}</mat-option>
+                <mat-option value="light">{{'engineering.frame-light' | translate}}</mat-option>
+                <mat-option value="dark">{{'engineering.frame-dark' | translate}}</mat-option>
+            </mat-select>
+        </label>
         <div class="element-property-header">
             <span>{{'iframe.property-data' | translate}}</span>
         </div>

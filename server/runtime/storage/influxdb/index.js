@@ -11,6 +11,8 @@ var { InfluxDB, Point, flux } = require('@influxdata/influxdb-client');
 
 const VERSION_18_FLUX = '1.8-flux';
 const VERSION_20 = '2.0';
+const VERSION_3 = '3';
+const { createClient } = require('./v3');
 
 function escapeInfluxIdentifier(value) {
     return String(value).replace(/\\/g, '\\\\').replace(/"/g, '\\"');
@@ -30,9 +32,20 @@ function Influx(_settings, _log, _currentStorate) {
     var clientOptions = null
     var writeApi = null
     var queryApi = null
+    var pendingWrites = new Set();
 
     this.init = function () {
 
+        if (settings.daqstore.type === 'influxDB3') {
+            influxdbVersion = VERSION_3;
+            try {
+                client = createClient(settings.daqstore);
+                status = InfluxDBStatusEnum.OPEN;
+            } catch (error) {
+                logger.error('influxdb-init failed! ' + error.message);
+            }
+            return;
+        }
         if (settings.daqstore.type === 'influxDB18') {
             influxdbVersion = VERSION_18_FLUX;
         }
@@ -78,7 +91,7 @@ function Influx(_settings, _log, _currentStorate) {
             status = InfluxDBStatusEnum.CLOSE;
             // The v2 writer owns the buffers and retry timers; neither client
             // exposes close(). The 1.x client has no writer to release.
-            return Promise.resolve(writeApi ? writeApi.close() : undefined).then(() => {
+            return Promise.resolve(writeApi ? writeApi.close() : Promise.all(pendingWrites)).then(() => {
                 logger.info('influxdb-close FINISHED');
             })
             .catch((e) => {
@@ -169,6 +182,14 @@ function Influx(_settings, _log, _currentStorate) {
     this.getDaqValue = function (tagid, fromts, tots) {
         return new Promise(function (resolve, reject) {
             try {
+                if (influxdbVersion === VERSION_3) {
+                    if (!client) throw new Error('InfluxDB 3 is not configured');
+                    client.query(tagid, fromts, tots).then(resolve, error => {
+                        logger.error('influxdb-getDaqValue failed! ' + error.message);
+                        reject(error);
+                    });
+                    return;
+                }
                 if (influxdbVersion === VERSION_18_FLUX) {
                     fromts *= 1000000;
                     tots *= 1000000;
@@ -213,6 +234,14 @@ function Influx(_settings, _log, _currentStorate) {
 
     function writePoints(points) {
         try {
+            if (influxdbVersion === VERSION_3) {
+                if (!client || status !== InfluxDBStatusEnum.OPEN) return;
+                const write = client.write(points).catch(error => {
+                    logger.error('influxdb-writePoints failed! ' + error.message);
+                }).finally(() => pendingWrites.delete(write));
+                pendingWrites.add(write);
+                return;
+            }
             if (influxdbVersion === VERSION_18_FLUX) {
                 client.writePoints(points)
                 .catch((error) => {

@@ -127,6 +127,7 @@ export class HeaderSettings {
 
     title: string;
     alarms: NotificationModeType;
+    alarmPopup?: boolean;
     infos: NotificationModeType;
     bkcolor = '#ffffff';
     fgcolor = '#000000';
@@ -230,6 +231,7 @@ export class GaugeProperty {
     options: any;
     readonly: boolean;
     text: string;               // Text property (used by button)
+    buttonAppearance?: string;
     icon?: string;              // Optional Material icon (used by button)
     image?: string;             // Optional image resource (used by button)
     buttonAction?: ButtonActionProperty;    // Optional toggle/press action (used by button)
@@ -488,6 +490,7 @@ export interface GaugeGraphProperty {
 }
 
 export interface GaugeIframeProperty {
+    appearance?: string;
     address: string;
     variableId: string;
 }

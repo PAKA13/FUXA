@@ -40,6 +40,15 @@
                     </ng-container>
                 </div>
                 <div class="element-property-header">
+                    <span>{{'engineering.appearance' | translate}}</span>
+                </div>
+                <div class="block mt5">
+                    <button mat-stroked-button type="button" (click)="applyAppearance('light')">{{'engineering.frame-light' | translate}}</button>
+                    <button mat-stroked-button type="button" (click)="applyAppearance('dark')">{{'engineering.frame-dark' | translate}}</button>
+                    <button mat-stroked-button type="button" (click)="applyAppearance('compact')">{{'engineering.compact' | translate}}</button>
+                </div>
+                <p>{{'engineering.table-help' | translate}}</p>
+                <div class="element-property-header">
                     <span>{{'table.property-header' | translate}}</span>
                 </div>
                 <div class="block mt5">

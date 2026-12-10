@@ -171,3 +171,16 @@
 	</mat-sidenav-content>
 
 </mat-sidenav-container>
+
+<ng-template #alarmPopup>
+    <h2 mat-dialog-title>{{'engineering.active-alarms' | translate}}</h2>
+    <mat-dialog-content aria-live="polite">
+        {{'engineering.active-alarm-count' | translate:{count: alarms.count} }}
+    </mat-dialog-content>
+    <mat-dialog-actions align="end">
+        <button mat-button mat-dialog-close>{{'dlg.cancel' | translate}}</button>
+        <button mat-flat-button color="primary" mat-dialog-close (click)="onAlarmsShowMode('expand')">
+            {{'engineering.view-alarms' | translate}}
+        </button>
+    </mat-dialog-actions>
+</ng-template>

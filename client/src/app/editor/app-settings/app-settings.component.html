@@ -182,6 +182,21 @@
                                     <input [(ngModel)]="settings.daqstore.organization" placeholder="" class="input-row" type="text">
                                 </div>
                             </div>
+                            <div *ngSwitchCase="daqstoreType.influxDB3">
+                                <p>{{'engineering.influx-help' | translate}}</p>
+                                <label class="my-form-field block mt15">
+                                    <span>{{'dlg.app-settings-daqstore-url' | translate}}</span>
+                                    <input [(ngModel)]="settings.daqstore.url" placeholder="http://localhost:8181" class="input-row" type="url">
+                                </label>
+                                <label class="my-form-field block mt15">
+                                    <span>{{'dlg.app-settings-daqstore-database' | translate}}</span>
+                                    <input [(ngModel)]="settings.daqstore.database" placeholder="scada" class="input-row" type="text">
+                                </label>
+                                <label class="my-form-field block mt15">
+                                    <span>{{'dlg.app-settings-daqstore-token' | translate}}</span>
+                                    <input [(ngModel)]="settings.daqstore.credentials.token" class="input-row" type="password" autocomplete="off">
+                                </label>
+                            </div>
                             <div *ngSwitchCase="influxDB18">
                                 <div class="my-form-field block mt15 w100">
                                     <span>{{'dlg.app-settings-daqstore-url' | translate}}</span>
