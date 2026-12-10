@@ -141,7 +141,7 @@ export enum DaqStoreType {
     SQlite = 'SQlite',
     influxDB = 'influxDB',
     influxDB18 = 'influxDB 1.8',
-    influxDB3 = 'InfluxDB 3 Core',
+    influxDB3 = 'influxDB3',
     TDengine = 'TDengine' ,
     questDB = 'questDB',
 }

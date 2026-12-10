@@ -111,7 +111,9 @@ export class SetupComponent {
     onSettings() {
         this.onNoClick();
         let dialogRef = this.dialog.open(AppSettingsComponent, {
-            position: { top: '60px' },
+            width: '820px',
+            maxWidth: 'calc(100vw - 32px)',
+            maxHeight: 'calc(100dvh - 32px)',
         });
         dialogRef.afterClosed().subscribe(result => {
         });

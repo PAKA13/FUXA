@@ -121,6 +121,15 @@ export class AppSettingsComponent implements OnInit {
         }
         this.settings.secureEnabled = (this.authentication) ? true : false;
         this.settings.tokenExpiresIn = this.authentication;
+        if (this.settings.daqstore.type === DaqStoreType.influxDB3) {
+            const credentials = this.settings.daqstore.credentials;
+            const token = credentials.token?.trim();
+            if (token) {
+                credentials.token = token;
+            } else {
+                delete credentials.token;
+            }
+        }
         if (this.settingsService.setSettings(this.settings)) {
             this.settingsService.saveSettings();
         }

@@ -165,9 +165,10 @@
                                 (click)="setMode('value')">
                                 <span class="icon-tool icon-value"></span>
                             </div>
-                            <div class="svg-tool-button" matTooltip="{{'editor.controls-button' | translate}}" [ngClass]="{'svg-tool-active': isModeActive('html_button')}"
+                            <div class="svg-tool-button engineering-widget-tool" matTooltip="{{'editor.controls-button' | translate}}" [ngClass]="{'svg-tool-active': isModeActive('html_button')}"
                                 (click)="setMode('html_button')">
                                 <span class="icon-tool icon-button"></span>
+                                <span class="engineering-widget-label">{{'editor.controls-button' | translate}}</span>
                             </div>
                             <div class="svg-tool-button" matTooltip="{{'editor.controls-select' | translate}}" [ngClass]="{'svg-tool-active': isModeActive('html_select')}"
                                 (click)="setMode('html_select')">
@@ -205,13 +206,15 @@
                                 (click)="setMode('html_graph-bar')">
                                 <span class="icon-tool icon-graphbar"></span>
                             </div>
-                            <div class="svg-tool-button" matTooltip="{{'editor.controls-table' | translate}}" [ngClass]="{'svg-tool-active': isModeActive('own_ctrl-table')}"
+                            <div class="svg-tool-button engineering-widget-tool" matTooltip="{{'editor.controls-table' | translate}}" [ngClass]="{'svg-tool-active': isModeActive('own_ctrl-table')}"
                                 (click)="setMode('own_ctrl-table')">
                                 <span class="icon-tool icon-table"></span>
+                                <span class="engineering-widget-label">{{'editor.controls-table' | translate}}</span>
                             </div>
-                            <div class="svg-tool-button" matTooltip="{{'editor.controls-iframe' | translate}}" [ngClass]="{'svg-tool-active': isModeActive('own_ctrl-iframe')}"
+                            <div class="svg-tool-button engineering-widget-tool" matTooltip="{{'editor.controls-iframe' | translate}}" [ngClass]="{'svg-tool-active': isModeActive('own_ctrl-iframe')}"
                                 (click)="setMode('own_ctrl-iframe')">
                                 <span class="icon-tool icon-iframe"></span>
+                                <span class="engineering-widget-label">{{'editor.controls-iframe' | translate}}</span>
                             </div>
                             <div class="svg-tool-button" matTooltip="{{'editor.controls-graphpie' | translate}}" [ngClass]="{'svg-tool-active': isModeActive('html_graph-pie')}"
                                 (click)="setMode('html_graph-pie')">

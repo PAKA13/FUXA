@@ -1,9 +1,20 @@
 :host {
     display: block;
 
-    .dialog-content {
-        width: 810px;
+    .app-settings-shell {
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        max-height: calc(100dvh - 32px);
+    }
 
+    .dialog-content {
+        min-height: 0;
+        overflow: auto;
+    }
+
+    .dialog-action {
+        flex: none;
     }
 
     ::ng-deep .mat-tab-label {
@@ -12,8 +23,7 @@
     }
 
     .tabs-container {
-        min-height: 530px;
-        min-width: 700px;
+        min-height: min(410px, 57dvh);
 
         .tab-system {
             min-width: 320px;
@@ -110,4 +120,32 @@
         line-height: 14px;
         opacity: 0.85;
     }
+}
+
+.daq-connection {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 18px;
+    max-width: 630px;
+    margin-top: 20px;
+    padding: 18px;
+    border: 1px solid #8095a44d;
+    border-radius: 9px;
+    background: var(--toolboxPanelBackground);
+}
+
+.daq-connection h3, .daq-connection p, .daq-connection small,
+.daq-connection label:first-of-type { grid-column: 1 / -1; }
+
+.daq-connection h3, .daq-connection p { margin: 0; }
+.daq-connection label { display: grid; gap: 6px; font-size: 13px; }
+.daq-connection input {
+    width: 100%;
+    min-height: 36px;
+    box-sizing: border-box;
+    padding: 6px 10px;
+    border: 1px solid #8294a4;
+    border-radius: 5px;
+    background: var(--headerBackground);
+    color: var(--headerColor);
 }

@@ -156,6 +156,10 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
 		return false;
 	}
 
+	isEngineeringWorkspace() {
+		return this.location.path().split('?')[0] === '/editor';
+	}
+
 	getClass() {
 		const route = this.location.path();
 		if (route.startsWith('/view')) {

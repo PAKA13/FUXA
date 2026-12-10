@@ -1,4 +1,4 @@
-<div id="main-container" class="container">
+<div id="main-container" class="container" [class.engineering-shell]="isEngineeringWorkspace()">
     <ng-container *ngIf="serverErrorBanner$ | async">
         <div class="banner">
             <div>

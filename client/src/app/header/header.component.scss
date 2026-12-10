@@ -70,3 +70,26 @@
         line-height: unset !important;
     }
 }
+
+:host-context(.engineering-shell) {
+    .header-panel, .header-right {
+        top: 13px;
+        width: auto;
+        display: flex;
+        align-items: center;
+        background: transparent;
+        color: #e9f4fb;
+    }
+
+    .header-panel { left: 10px; }
+    .header-right { right: 9px; }
+    .header-help { margin-right: 0; }
+
+    .main-btn {
+        color: inherit;
+        margin-inline: 2px;
+        border-radius: 6px;
+    }
+
+    .main-btn:hover, .main-btn:focus-visible { background-color: #29475a; }
+}

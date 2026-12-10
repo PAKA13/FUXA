@@ -987,3 +987,36 @@ select#start_marker option[value="D"] {
     .engineering-bar { padding-inline: 9px; }
     .engineering-view > mat-icon { width: 28px; height: 28px; }
 }
+
+/* The project and help menus occupy the ends of the same workspace bar. */
+.engineering-bar { padding-inline: 102px 56px; }
+
+.svg-sidenav .svg-workarea-leftbar-p {
+    border-bottom: 1px solid #8497a64d;
+}
+.svg-sidenav .view-panel { max-height: min(23vh, 190px); }
+
+.svg-sidenav .engineering-widget-tool {
+    width: auto;
+    min-width: 60px;
+    max-width: 100%;
+    height: 30px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 0 5px;
+    color: var(--headerColor);
+    background: var(--headerBackground);
+    border: 1px solid #8196a66b;
+    box-sizing: border-box;
+}
+.svg-sidenav .engineering-widget-tool span { margin: 0; }
+.svg-sidenav .engineering-widget-tool.svg-tool-active {
+    border-color: var(--engineering-accent);
+}
+.engineering-widget-label { font-size: 11px; white-space: nowrap; }
+
+@media (max-width: 860px) {
+    .engineering-bar { padding-inline: 91px 52px; }
+}

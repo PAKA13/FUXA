@@ -1,4 +1,4 @@
-<div>
+<div class="app-settings-shell">
     <h1 mat-dialog-title style="display:inline-block;cursor:move;" mat-dialog-draggable>{{'dlg.app-settings-title' | translate}}</h1>
     <mat-icon (click)="onNoClick()" class="dialog-close-btn" >clear</mat-icon>
     <div mat-dialog-content class="dialog-content">
@@ -148,9 +148,9 @@
                 <div class="block mt20 tab-daq">
                     <div class="my-form-field block">
                         <span>{{'dlg.app-settings-daqstore-type' | translate}}</span>
-                        <mat-select [(value)]="settings.daqstore.type" style="width: 200px">
+                        <mat-select [(value)]="settings.daqstore.type" [attr.aria-label]="'dlg.app-settings-daqstore-type' | translate" style="width: 260px">
                             <mat-option *ngFor="let type of daqstoreType | enumToArray" [value]="type.key">
-                                {{ type.value }}
+                                {{ type.key === daqstoreType.influxDB3 ? 'InfluxDB 3 Core' : type.value }}
                             </mat-option>
                         </mat-select>
                     </div>
@@ -182,21 +182,23 @@
                                     <input [(ngModel)]="settings.daqstore.organization" placeholder="" class="input-row" type="text">
                                 </div>
                             </div>
-                            <div *ngSwitchCase="daqstoreType.influxDB3">
+                            <section *ngSwitchCase="daqstoreType.influxDB3" class="daq-connection" aria-labelledby="influx3-title">
+                                <h3 id="influx3-title">InfluxDB 3 Core</h3>
                                 <p>{{'engineering.influx-help' | translate}}</p>
-                                <label class="my-form-field block mt15">
-                                    <span>{{'dlg.app-settings-daqstore-url' | translate}}</span>
-                                    <input [(ngModel)]="settings.daqstore.url" placeholder="http://localhost:8181" class="input-row" type="url">
+                                <label>
+                                    {{'dlg.app-settings-daqstore-url' | translate}}
+                                    <input [(ngModel)]="settings.daqstore.url" placeholder="http://localhost:8181" type="url">
                                 </label>
-                                <label class="my-form-field block mt15">
-                                    <span>{{'dlg.app-settings-daqstore-database' | translate}}</span>
-                                    <input [(ngModel)]="settings.daqstore.database" placeholder="scada" class="input-row" type="text">
+                                <label>
+                                    {{'dlg.app-settings-daqstore-database' | translate}}
+                                    <input [(ngModel)]="settings.daqstore.database" placeholder="scada" type="text">
                                 </label>
-                                <label class="my-form-field block mt15">
-                                    <span>{{'dlg.app-settings-daqstore-token' | translate}}</span>
-                                    <input [(ngModel)]="settings.daqstore.credentials.token" class="input-row" type="password" autocomplete="off">
+                                <label>
+                                    {{'dlg.app-settings-daqstore-token' | translate}}
+                                    <input [(ngModel)]="settings.daqstore.credentials.token" type="password" autocomplete="off">
                                 </label>
-                            </div>
+                                <small>{{'engineering.influx-token-help' | translate}}</small>
+                            </section>
                             <div *ngSwitchCase="influxDB18">
                                 <div class="my-form-field block mt15 w100">
                                     <span>{{'dlg.app-settings-daqstore-url' | translate}}</span>
