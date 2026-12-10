@@ -32,6 +32,8 @@ function MQTTclient(_data, _logger, _events, _runtime) {
     var refPublishReceiver = null;      // Bound 'tag-value:changed' listener (registered once)
 
     const certificatesDir = _data.certificatesDir;
+    let pendingHistory = Promise.resolve();
+    const subscribedHistory = new Set();
 
     /**
      * Tag with options 'pubs' for publish and 'subs' for subscription
@@ -135,7 +137,8 @@ function MQTTclient(_data, _logger, _events, _runtime) {
                 refPublishReceiver = null;
             }
             if (client) {
-                client.end(true, function (err) {
+                client.end(true, async function (err) {
+                    await pendingHistory;
                     if (err) {
                         logger.error(`'${data.name}' disconnect failure! ${err}`);
                     }
@@ -259,6 +262,7 @@ function MQTTclient(_data, _logger, _events, _runtime) {
      */
     this.load = function (_data) {
         varsValue = {};
+        subscribedHistory.clear();
         refTagToTopics = {};
         data = JSON.parse(JSON.stringify(_data));
         try {
@@ -392,21 +396,25 @@ function MQTTclient(_data, _logger, _events, _runtime) {
                             if (topicsMap[topicAddr]) {
                                 for (var i = 0; i < topicsMap[topicAddr].length; i++) {
                                     var id = topicsMap[topicAddr][i].id;
-                                    var oldvalue = data.tags[id].rawValue;
-                                    data.tags[id].rawValue = msg.toString();
-                                    data.tags[id].timestamp = new Date().getTime();
-                                    data.tags[id].changed = oldvalue !== data.tags[id].rawValue;
-                                    if (data.tags[id].type === 'json' && data.tags[id].options && data.tags[id].options.subs && data.tags[id].memaddress) {
+                                    const tag = data.tags[id];
+                                    const raw = msg.toString();
+                                    let value = raw;
+                                    if (tag.type === 'json' && tag.options?.subs && tag.memaddress) {
                                         try {
-                                            var subitems = JSON.parse(data.tags[id].rawValue);
-                                            if (!utils.isNullOrUndefined(subitems[data.tags[id].memaddress])) {
-                                                data.tags[id].rawValue = subitems[data.tags[id].memaddress];
-                                            } else {
-                                                data.tags[id].rawValue = oldvalue;
-                                            }
+                                            const fields = JSON.parse(raw);
+                                            if (fields == null || !Object.hasOwn(fields, tag.memaddress) || fields[tag.memaddress] == null) continue;
+                                            value = fields[tag.memaddress];
                                         } catch (err) {
-                                            console.error(err);
+                                            logger.warn(`'${data.name}' invalid JSON on MQTT topic ${topicAddr}`);
+                                            continue;
                                         }
+                                    }
+                                    const timestamp = Date.now();
+                                    tag.changed = tag.rawValue !== value;
+                                    tag.rawValue = value;
+                                    tag.timestamp = timestamp;
+                                    if (tag.daq?.automatic) {
+                                        archiveSubscription(tag, value, timestamp, data.name, data.id);
                                     }
                                 }
                             }
@@ -479,13 +487,29 @@ function MQTTclient(_data, _logger, _events, _runtime) {
     /**
      * Return the Topics to publish that have value changed and clear value changed flag of all Topics
      */
+    const subscriptionValues = new WeakMap();
+    const archiveSubscription = (source, raw, timestamp, deviceName, deviceId) => {
+        const save = this.addDaq;
+        if (!save) return;
+        subscribedHistory.add(source);
+        const tag = { ...source };
+        pendingHistory = pendingHistory.then(async () => {
+            const previous = subscriptionValues.get(tag.daq);
+            tag.value = await deviceUtils.tagValueCompose(raw, previous, tag, runtime);
+            if (deviceUtils.tagDaqToSave(tag, timestamp)) {
+                subscriptionValues.set(tag.daq, tag.value);
+                save({ [tag.id]: tag }, deviceName, deviceId);
+            }
+        }).catch(error => logger.error(`'${deviceName}' MQTT history error: ${error.message}`));
+    };
+
     var _checkVarsChanged = async () => {
         const timestamp = new Date().getTime();
         var result = {};
         for (var id in data.tags) {
             if (!utils.isNullOrUndefined(data.tags[id].rawValue)) {
                 data.tags[id].value = await deviceUtils.tagValueCompose(data.tags[id].rawValue, varsValue[id] ? varsValue[id].value : null, data.tags[id], runtime);
-                if (this.addDaq && deviceUtils.tagDaqToSave(data.tags[id], timestamp)) {
+                if (this.addDaq && !subscribedHistory.has(data.tags[id]) && deviceUtils.tagDaqToSave(data.tags[id], timestamp)) {
                     result[id] = data.tags[id];
                 }
             }

@@ -36,10 +36,10 @@ function createClient({ url, database, credentials }) {
             const table = '"' + String(tagId).replace(/"/g, '""') + '"';
             const start = new Date(from).toISOString();
             const end = new Date(to).toISOString();
-            const q = `SELECT time, value FROM ${table} WHERE time >= '${start}' AND time <= '${end}' ORDER BY time`;
+            const q = `SELECT * FROM ${table} WHERE time >= '${start}' AND time <= '${end}' ORDER BY time`;
             const response = await request('/api/v3/query_sql', 'application/json',
                 JSON.stringify({ db: database, q, format: 'json' }));
-            return (await response.json()).map(row => ({ dt: new Date(row.time).getTime(), value: row.value }));
+            return (await response.json()).map(row => ({ dt: new Date(row.time).getTime(), value: row.value ?? row.text_value }));
         }
     };
 }

@@ -1,12 +1,33 @@
 'use strict';
 const utils = require('../utils');
+const { isDeepStrictEqual } = require('node:util');
+const lastArchived = new WeakMap();
 const dayjs = require('dayjs');
 const duration = require('dayjs/plugin/duration');
 dayjs.extend(duration);
 
 module.exports = {
 
+    withChangeHistory(device) {
+        const tags = Object.fromEntries(Object.entries(device.tags || {}).map(([id, tag]) => [
+            id, { ...tag, daq: { ...tag.daq, enabled: true, changed: true, automatic: true } }
+        ]));
+        return { ...device, tags };
+    },
+
     tagDaqToSave: function (tag, timestamp) {
+        if (tag.daq?.automatic) {
+            if (tag.value == null || (typeof tag.value === 'number' && !Number.isFinite(tag.value))) {
+                return false;
+            }
+            const previous = lastArchived.get(tag.daq);
+            if (previous && isDeepStrictEqual(previous.value, tag.value)) {
+                return false;
+            }
+            tag.timestamp = previous ? Math.max(timestamp, previous.timestamp + 1) : timestamp;
+            lastArchived.set(tag.daq, { value: tag.value, timestamp: tag.timestamp });
+            return true;
+        }
         if (tag.daq && (tag.daq.enabled || tag.daq.restored)) {
             tag.timestamp = timestamp;
             if (tag.changed && (tag.daq.changed || tag.daq.restored)) {

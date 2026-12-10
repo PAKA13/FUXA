@@ -117,7 +117,10 @@ function Influx(_settings, _log, _currentStorate) {
         var dataToRestore = [];
         for (var tagid in tagsValues) {
             let tag = tagsValues[tagid];
-            if (tag.daq && !(utils.isNullOrUndefined(tag.value) || Number.isNaN(tag.value))) {
+            if (utils.isNullOrUndefined(tag.value) || (typeof tag.value === 'number' && !Number.isFinite(tag.value))) {
+                continue;
+            }
+            if (tag.daq) {
                 if (tag.daq.restored) {
                     dataToRestore.push({id: tag.id, deviceId: deviceId, value: tag.value});
                 }
@@ -159,8 +162,10 @@ function Influx(_settings, _log, _currentStorate) {
                 }
                 if (utils.isBoolean(tag.value)) {
                     point.booleanField('value', tag.value);
+                } else if (typeof tag.value === 'number') {
+                    point.floatField('value', tag.value);
                 } else {
-                    point.floatField('value', tag.value)
+                    point.stringField('text_value', typeof tag.value === 'string' ? tag.value : JSON.stringify(tag.value));
                 }
                 dataToWrite.push(point);
             }
@@ -213,6 +218,7 @@ function Influx(_settings, _log, _currentStorate) {
                     queryApi.queryRows(query, {
                         next(row, tableMeta) {
                             const o = tableMeta.toObject(row);
+                            if (o._field && o._field !== 'value' && o._field !== 'text_value') return;
                             result = result.concat({ dt: new Date(o._time).getTime(), value: o._value });
                         },
                         error(error) {

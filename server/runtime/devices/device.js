@@ -3,6 +3,7 @@
  */
 
 'use strict';
+const deviceUtils = require('./device-utils');
 var S7client = require('./s7');
 var OpcUAclient = require('./opcua');
 var MODBUSclient = require('./modbus');
@@ -409,7 +410,7 @@ function Device(data, runtime) {
     this.load = function (data) {
         pollingInterval = data.polling || ((data.type === DeviceEnum.FuxaServer) ? SERVER_POLLING_INTERVAL : DEVICE_POLLING_INTERVAL);
         data.polling = pollingInterval;
-        return comm.load(data);
+        return comm.load(runtime.settings?.daqEnabled ? deviceUtils.withChangeHistory(data) : data);
     }
 
     /**
