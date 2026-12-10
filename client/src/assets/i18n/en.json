@@ -1,4 +1,12 @@
 {
+    "engineering.workspace": "Design workspace",
+    "engineering.project": "Project explorer",
+    "engineering.inspector": "Properties",
+    "engineering.inspector-empty": "Select an object on the canvas to see its properties.",
+    "engineering.connections": "Connections",
+    "engineering.alarms": "Alarms",
+    "engineering.save-view": "Save view",
+    "engineering.preview": "Preview",
     "with param": "sample {{value}}",
     "app.home": "Home",
     "app.lab": "Lab",

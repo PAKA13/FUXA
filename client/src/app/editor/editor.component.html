@@ -43,9 +43,36 @@
     </div>
 </mat-drawer>
 <div id="svg_editor_container">
+    <header class="engineering-bar">
+        <div class="engineering-view">
+            <mat-icon aria-hidden="true">space_dashboard</mat-icon>
+            <div>
+                <div class="engineering-label">{{'engineering.workspace' | translate}}</div>
+                <strong>{{currentView?.name || ('editor.views' | translate)}}</strong>
+            </div>
+        </div>
+        <nav class="engineering-actions" [attr.aria-label]="'engineering.workspace' | translate">
+            <a mat-button routerLink="/device" [attr.aria-label]="'engineering.connections' | translate">
+                <mat-icon>hub</mat-icon><span>{{'engineering.connections' | translate}}</span>
+            </a>
+            <a mat-button routerLink="/alarms" [attr.aria-label]="'engineering.alarms' | translate">
+                <mat-icon>notifications_none</mat-icon><span>{{'engineering.alarms' | translate}}</span>
+            </a>
+            <button mat-button [disabled]="!currentView" (click)="onSaveProject(true)" [attr.aria-label]="'engineering.save-view' | translate">
+                <mat-icon>save</mat-icon><span>{{'engineering.save-view' | translate}}</span>
+            </button>
+            <button mat-button class="engineering-preview" [disabled]="!currentView" (click)="onStartCurrent()" [attr.aria-label]="'engineering.preview' | translate">
+                <mat-icon>play_arrow</mat-icon><span>{{'engineering.preview' | translate}}</span>
+            </button>
+        </nav>
+    </header>
     <mat-drawer-container class="svg-workarea-container">
         <!-- LEFT BAR -->
         <mat-drawer mode="side" opened="true" class="svg-sidenav leave-header-area" disableClose>
+            <div class="engineering-panel-heading">
+                <mat-icon aria-hidden="true">account_tree</mat-icon>
+                <span>{{'engineering.project' | translate}}</span>
+            </div>
             <mat-accordion multi="true">
                 <mat-expansion-panel class="svg-workarea-leftbar-p" (opened)="panelsState.panelView=true;savePanelState()" (closed)="panelsState.panelView=false;savePanelState()"
                     hideToggle="true" [expanded]="panelsState.panelView">
@@ -264,12 +291,22 @@
         <!-- WORK AREA -->
         <mat-drawer-content>
             <!-- SVG-EDITOR -->
-            <div [style.display]="(editorMode === editorModeType.SVG)?'block':'none' ">
+            <div [style.display]="editorMode === editorModeType.SVG ? 'block' : 'none'"
+                 [class.engineering-inspector-open]="inspectorOpen">
                 <!-- RIGHT BAR -->
                 <!-- SVG-Edit focuses this off-screen bridge while editing text. Keep it
                      outside collapsible panels so their display state cannot hide it. -->
                 <input id="text" type="text" size="35" />
-                <div class="svg-tools-fly" [style.display]="(isAnySelected)?'block':'none' " (mouseenter)="onFlyEnter()" (touchstart)="onFlyEnter()">
+                <aside id="engineering-inspector" class="svg-tools-fly" [hidden]="!inspectorOpen"
+                       [attr.aria-label]="'engineering.inspector' | translate" (mouseenter)="onFlyEnter()" (touchstart)="onFlyEnter()">
+                    <div class="engineering-panel-heading">
+                        <mat-icon aria-hidden="true">tune</mat-icon>
+                        <span>{{'engineering.inspector' | translate}}</span>
+                    </div>
+                    <div class="engineering-empty" *ngIf="!isAnySelected">
+                        {{'engineering.inspector-empty' | translate}}
+                    </div>
+                    <div [hidden]="!isAnySelected">
                     <mat-expansion-panel class="svg-workarea-fly-p" (opened)="panelPropertyIdOpenState = true" (closed)="panelPropertyIdOpenState = false" hideToggle="true"
                         expanded="true" style="display:none">
                         <mat-expansion-panel-header class="svg-workarea-flybar-h">
@@ -655,7 +692,8 @@
                             <gauge-base #gaugepanel *ngIf="selectedElement" [settings]="getGaugeSettings(selectedElement)" (edit)="onGaugeEdit($event)"></gauge-base>
                         </div>
                     </mat-expansion-panel>
-                </div>
+                    </div>
+                </aside>
                 <!-- END RIGHT BAR -->
                 <!-- Work Area -->
                 <div id="svg_editor" style="z-index:-1">
@@ -684,6 +722,13 @@
                     <!-- Draw top tool bar -->
                     <div id="tools_top" class="tools_panel">
                         <div id="editor_panel">
+                            <button mat-button type="button" class="main-btn inspector-toggle"
+                                    [attr.aria-label]="'engineering.inspector' | translate"
+                                    [matTooltip]="'engineering.inspector' | translate"
+                                    [attr.aria-expanded]="inspectorOpen" aria-controls="engineering-inspector"
+                                    (click)="inspectorOpen = !inspectorOpen">
+                                <mat-icon>dock_to_right</mat-icon>
+                            </button>
                             <div class="main-btn-sep"></div>
                             <button mat-button matTooltip="{{'editor.tools-launch-title' | translate}}" class="main-btn" (click)="onStartCurrent()">
                                 <mat-icon aria-label="Launch Current View">play_arrow</mat-icon>

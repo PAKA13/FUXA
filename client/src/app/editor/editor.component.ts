@@ -95,6 +95,7 @@ export class EditorComponent implements OnInit, AfterViewInit, OnDestroy {
     moveStep = 1;
     readonly moveStepOptions = [1, 2, 3, 5, 10];
     isAnySelected = false;
+    inspectorOpen = true;
     selectedElement: SelElement = new SelElement();
     panelsState: PanelsStateType = {
         enabled: false,

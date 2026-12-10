@@ -1,4 +1,12 @@
 {
+    "engineering.workspace": "Entorno de diseño",
+    "engineering.project": "Explorador del proyecto",
+    "engineering.inspector": "Propiedades",
+    "engineering.inspector-empty": "Selecciona un objeto en el lienzo para ver sus propiedades.",
+    "engineering.connections": "Conexiones",
+    "engineering.alarms": "Alarmas",
+    "engineering.save-view": "Guardar vista",
+    "engineering.preview": "Vista previa",
     "with param": "Muestra {{value}}",
     "app.home": "Inicio",
     "app.lab": "Lab",
